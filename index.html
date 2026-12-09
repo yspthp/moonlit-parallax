@@ -73,7 +73,10 @@
 
     <header id="corner-header" class="corner-header" inert>
       <button id="wordmark-btn" class="brand-mark" type="button">月下清影</button>
-      <button id="about-btn" class="header-cta" type="button">觀景說明</button>
+      <div class="header-actions">
+        <button id="gyro-header-btn" class="header-cta" type="button" hidden>體感視差</button>
+        <button id="about-btn" class="header-cta" type="button">觀景說明</button>
+      </div>
     </header>
   </main>
 
@@ -90,7 +93,10 @@
         <li><strong>中景主體（z-subject）</strong>：湖畔岩石與白藍薄紗舞者，輕微遮掩標題筆劃形成立體前後關係。</li>
         <li><strong>近景蘆葦（z-near）</strong>：左右底角暗色蘆葦剪影，以最快視差與前景淺景深散景推進。</li>
       </ul>
-      <p class="dialog-hint">操作方式：上下滾動滑鼠滾輪或觸控板推進景深，移動滑鼠即可微幅立體擺動視角。</p>
+      <p class="dialog-hint">操作方式：電腦可滾輪推進景深並移動滑鼠擺動視角；手機可單指上下滑動推進景深、左右滑動觸發立體視差，並支援陀螺儀傾斜感應。</p>
+      <div class="dialog-actions">
+        <button id="gyro-dialog-btn" class="action-btn" type="button" hidden>啟用陀螺儀 3D 傾斜</button>
+      </div>
     </div>
   </dialog>
 

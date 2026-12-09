@@ -14,6 +14,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -21,8 +25,13 @@ body {
   background-color: var(--bg-night);
   color: var(--ink-moon);
   font-family: var(--font-serif);
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+body {
+  touch-action: pan-y;
 }
 
 .scroll-track {
@@ -237,6 +246,18 @@ body {
   pointer-events: auto;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.header-cta.is-active,
+.action-btn.is-active {
+  background-color: rgba(24, 52, 86, 0.88);
+  border-color: rgba(237, 242, 249, 0.78);
+}
+
 .brand-mark {
   appearance: none;
   cursor: pointer;
@@ -323,6 +344,10 @@ body {
   margin: 0.95rem 0 0;
   color: var(--ink-muted);
   font-size: 0.88rem;
+}
+
+.dialog-actions {
+  margin-top: 1.1rem;
 }
 
 .dialog-list {

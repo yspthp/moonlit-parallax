@@ -12,6 +12,8 @@ const prefersReducedQuery = params.get('reducedMotion') === '1';
 const prefersReducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const reducedMotion = prefersReducedQuery || prefersReducedMedia;
 const isFinePointer = window.matchMedia('(pointer: fine)').matches && !reducedMotion && !isScreenshotMode;
+const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const motionInteractive = !reducedMotion && !isScreenshotMode;
 
 const loaderEl = document.getElementById('stage-loader');
 const skyEl = document.getElementById('layer-sky');
@@ -27,6 +29,8 @@ const backToTopBtn = document.getElementById('back-to-top-btn');
 const aboutBtn = document.getElementById('about-btn');
 const aboutDialog = document.getElementById('about-dialog');
 const closeDialogBtn = document.getElementById('close-dialog-btn');
+const gyroHeaderBtn = document.getElementById('gyro-header-btn');
+const gyroDialogBtn = document.getElementById('gyro-dialog-btn');
 
 const layerImages = [skyEl, lakeEl, subjectEl, nearEl];
 
@@ -38,6 +42,12 @@ function getScrollProgress() {
 
 let targetP = getScrollProgress();
 let currentP = targetP;
+let pointerPx = 0;
+let pointerPy = 0;
+let touchPx = 0;
+let touchPy = 0;
+let gyroPx = 0;
+let gyroPy = 0;
 let targetPx = 0;
 let targetPy = 0;
 let currentPx = 0;
@@ -156,6 +166,12 @@ function scheduleRender() {
   }
 }
 
+function updateTargetOffset() {
+  targetPx = clamp(pointerPx + touchPx + gyroPx, -1, 1);
+  targetPy = clamp(pointerPy + touchPy + gyroPy, -1, 1);
+  scheduleRender();
+}
+
 if (queryP === null && !isScreenshotMode) {
   window.addEventListener(
     'scroll',
@@ -171,17 +187,134 @@ if (isFinePointer) {
   window.addEventListener(
     'pointermove',
     (e) => {
-      targetPx = clamp((e.clientX / window.innerWidth - 0.5) * 2, -1, 1);
-      targetPy = clamp((e.clientY / window.innerHeight - 0.5) * 2, -1, 1);
-      scheduleRender();
+      pointerPx = clamp((e.clientX / window.innerWidth - 0.5) * 2, -1, 1);
+      pointerPy = clamp((e.clientY / window.innerHeight - 0.5) * 2, -1, 1);
+      updateTargetOffset();
     },
     { passive: true }
   );
   window.addEventListener('pointerleave', () => {
-    targetPx = 0;
-    targetPy = 0;
-    scheduleRender();
+    pointerPx = 0;
+    pointerPy = 0;
+    updateTargetOffset();
   });
+}
+
+// Mobile horizontal finger touch parallax (passive so vertical scroll stays native)
+if (motionInteractive) {
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let trackingTouch = false;
+
+  window.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) {
+        trackingTouch = false;
+        return;
+      }
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      trackingTouch = true;
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!trackingTouch || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      const normX = Math.min(window.innerWidth * 0.38, 160);
+      const normY = Math.min(window.innerHeight * 0.45, 220);
+      touchPx = clamp(dx / Math.max(1, normX), -1, 1);
+      touchPy = clamp(dy / Math.max(1, normY), -0.5, 0.5);
+      updateTargetOffset();
+    },
+    { passive: true }
+  );
+
+  const resetTouch = () => {
+    if (!trackingTouch && touchPx === 0 && touchPy === 0) return;
+    trackingTouch = false;
+    touchPx = 0;
+    touchPy = 0;
+    updateTargetOffset();
+  };
+
+  window.addEventListener('touchend', resetTouch, { passive: true });
+  window.addEventListener('touchcancel', resetTouch, { passive: true });
+}
+
+// Mobile gyroscope 3D tilt (auto-enabled on Android; explicit permission flow on iOS 13+)
+if (motionInteractive && typeof window.DeviceOrientationEvent !== 'undefined') {
+  let gyroListening = false;
+  let baseGamma = null;
+  let baseBeta = null;
+
+  const onOrientation = (e) => {
+    if (e.gamma === null || e.beta === null) return;
+    const angle = (window.screen?.orientation?.angle ?? window.orientation ?? 0) | 0;
+    let tiltX = e.gamma;
+    let tiltY = e.beta;
+    if (angle === 90) {
+      tiltX = e.beta;
+      tiltY = -e.gamma;
+    } else if (angle === -90 || angle === 270) {
+      tiltX = -e.beta;
+      tiltY = e.gamma;
+    }
+
+    if (baseGamma === null || baseBeta === null) {
+      baseGamma = tiltX;
+      baseBeta = tiltY;
+    }
+    gyroPx = clamp((tiltX - baseGamma) / 22, -1, 1);
+    gyroPy = clamp((tiltY - baseBeta) / 20, -1, 1);
+    updateTargetOffset();
+  };
+
+  const startGyro = () => {
+    if (gyroListening) {
+      baseGamma = null;
+      baseBeta = null;
+      return;
+    }
+    gyroListening = true;
+    baseGamma = null;
+    baseBeta = null;
+    window.addEventListener('deviceorientation', onOrientation, { passive: true });
+    if (gyroHeaderBtn) {
+      gyroHeaderBtn.textContent = '體感已開';
+      gyroHeaderBtn.classList.add('is-active');
+    }
+    if (gyroDialogBtn) {
+      gyroDialogBtn.textContent = '重新校正陀螺儀';
+      gyroDialogBtn.classList.add('is-active');
+    }
+  };
+
+  if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+    if (gyroHeaderBtn) gyroHeaderBtn.hidden = false;
+    if (gyroDialogBtn) gyroDialogBtn.hidden = false;
+
+    const requestIosGyro = async () => {
+      try {
+        const res = await window.DeviceOrientationEvent.requestPermission();
+        if (res === 'granted') {
+          startGyro();
+        }
+      } catch {
+        // User denied or browser blocked sensor prompt
+      }
+    };
+
+    if (gyroHeaderBtn) gyroHeaderBtn.addEventListener('click', requestIosGyro);
+    if (gyroDialogBtn) gyroDialogBtn.addEventListener('click', requestIosGyro);
+  } else if (isCoarsePointer) {
+    startGyro();
+  }
 }
 
 function scrollToTop() {
