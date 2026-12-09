@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>月亮代表我的心 | 2.5D 月夜視差場景</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="stage-loader" class="stage-loader" aria-hidden="true">
+    <span class="loader-mark">月夜載入中</span>
+  </div>
+
+  <div class="scroll-track" aria-hidden="true"></div>
+
+  <main class="stage" aria-label="月亮代表我的心 2.5D 視差場景">
+    <div id="scene-frame" class="scene-frame">
+      <img
+        id="layer-sky"
+        class="layer layer-sky"
+        src="./assets/layers/s1-sky-3840.webp"
+        alt=""
+        width="3840"
+        height="2160"
+      >
+      <img
+        id="layer-lake"
+        class="layer layer-lake"
+        src="./assets/layers/s1-lake-3840.webp"
+        alt=""
+        width="3840"
+        height="2160"
+      >
+
+      <div id="cover-title-layer" class="cover-title-layer">
+        <h1 class="cover-title">月亮代表我的心</h1>
+      </div>
+
+      <img
+        id="layer-subject"
+        class="layer layer-subject"
+        src="./assets/layers/s1-subject-3840.webp"
+        alt="月下湖畔白藍薄紗舞者"
+        width="3840"
+        height="2160"
+      >
+      <img
+        id="layer-near"
+        class="layer layer-near"
+        src="./assets/layers/s1-near-3840.webp"
+        alt=""
+        width="3840"
+        height="2160"
+      >
+    </div>
+
+    <section class="copy-overlay" aria-label="場景詩句與導覽">
+      <div id="cover-subtitle-block" class="copy-block cover-subtitle-block">
+        <p class="cover-subtitle">月光不必說破，自會映出一片真心。</p>
+      </div>
+
+      <div id="closing-copy-block" class="copy-block closing-copy-block" aria-hidden="true">
+        <h2 class="closing-heading">月亮代表我的心</h2>
+        <p class="closing-body">月光不必說破，自會映出一片真心。微瀾輕起，衣袂隨風停駐於此夜。</p>
+        <div class="closing-actions">
+          <button id="back-to-top-btn" class="action-btn" type="button">回到初見</button>
+        </div>
+      </div>
+    </section>
+
+    <header id="corner-header" class="corner-header" inert>
+      <button id="wordmark-btn" class="brand-mark" type="button">月下清影</button>
+      <button id="about-btn" class="header-cta" type="button">觀景說明</button>
+    </header>
+  </main>
+
+  <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-dialog-title">
+    <div class="dialog-panel">
+      <div class="dialog-head">
+        <h2 id="about-dialog-title" class="dialog-title">月夜四層景深說明</h2>
+        <button id="close-dialog-btn" class="dialog-close" type="button" aria-label="關閉說明">關閉</button>
+      </div>
+      <p class="dialog-lead">此單一場景由四個獨立對齊的 16:9 視差平面構成，隨滾輪與游標呈現真實景深推拉：</p>
+      <ul class="dialog-list">
+        <li><strong>遠景夜空（z-sky）</strong>：滿月、星點與夜雲，視差位移最慢。</li>
+        <li><strong>中遠湖山（z-lake）</strong>：遠山樹線與銀色月光水波，承接主標題夾層。</li>
+        <li><strong>中景主體（z-subject）</strong>：湖畔岩石與白藍薄紗舞者，輕微遮掩標題筆劃形成立體前後關係。</li>
+        <li><strong>近景蘆葦（z-near）</strong>：左右底角暗色蘆葦剪影，以最快視差與前景淺景深散景推進。</li>
+      </ul>
+      <p class="dialog-hint">操作方式：上下滾動滑鼠滾輪或觸控板推進景深，移動滑鼠即可微幅立體擺動視角。</p>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
